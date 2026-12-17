@@ -1,6 +1,20 @@
-{ "name": "Spese", "short_name": "Spese", "start_url": "/", "display": "standalone",
-  "background_color": "#FFFFFF", "theme_color": "#FFFFFF",
+{
+  "name": "Spese Tracker",
+  "short_name": "Spese",
+  "description": "Traccia le tue spese in modo semplice",
+  "display": "standalone",
+  "background_color": "#07090C",
+  "theme_color": "#06C985",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ] }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
