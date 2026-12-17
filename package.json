@@ -1,0 +1,3 @@
+{ "name": "spese", "private": true, "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.50.0" } }
