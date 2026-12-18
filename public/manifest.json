@@ -3,8 +3,8 @@
   "short_name": "Spese",
   "description": "Traccia le tue spese in modo semplice",
   "display": "standalone",
-  "background_color": "#07090C",
-  "theme_color": "#06C985",
+  "background_color": "#101114",
+  "theme_color": "#20D85A",
   "icons": [
     {
       "src": "icon-192.png",
