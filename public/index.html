@@ -94,6 +94,7 @@ input,select{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border
 .clist{background:var(--sf);border-radius:24px;padding:2px 16px;margin:14px 0 6px}
 .clist .row{border-bottom:0;padding:14px 0;min-height:64px}.clist .row+.row{border-top:1px solid var(--line)}
 .rv{text-align:right;flex:none}.rv .a{font-weight:600}.rv small{display:block;font-size:13px}
+@keyframes sw{from{opacity:.15;transform:translateX(var(--dx,0))}}@media(prefers-reduced-motion:reduce){#v{animation:none!important}}
 @media print{nav,#fab,.noprint{display:none!important}body{padding:0}}
 </style></head><body>
 <div id="sb" class="noprint"><input id="q" type="search" placeholder="Cerca movimenti…" aria-label="Cerca movimenti" autocomplete="off"></div><div id="v"></div><button id="fab" aria-label="Aggiungi">+</button><nav id="nav"></nav>
@@ -326,5 +327,24 @@ $("#mer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();
 document.addEventListener("keydown",e=>{if($("#tx").hidden)return;if(e.key==="Escape")return closeTx();if(step!=="num"||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
 const m={"*":"\u00d7","/":"\u00f7","-":"\u2212","+":"+",".":",",",":",",Backspace:"\u232b"}[e.key]||e.key;if(/^\d$/.test(m)||"\u00d7\u00f7\u2212+,\u232b".includes(m)&&m.length===1){e.preventDefault();key(m)}else if(e.key==="Enter"){e.preventDefault();save()}});
 const vv=window.visualViewport;if(vv){const fit=()=>{const t=$("#tx");if(t.hidden)return;t.style.height=vv.height+"px";t.style.top=vv.offsetTop+"px";t.classList.toggle("kb",vv.height<innerHeight*.75)};vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
+(function(){const T=$("#tx");let g=null;
+const nogo=t=>t.closest&&t.closest("input,textarea,select,dialog"),clr=()=>{T.style.transition="";T.style.transform="";T.style.opacity=""};
+const slide=d=>{const v=$("#v");v.style.animation="none";void v.offsetWidth;v.style.setProperty("--dx",d*36+"px");v.style.animation="sw .22s ease-out"};
+document.addEventListener("touchstart",e=>{if(e.touches.length!==1){g=null;return}const t=e.touches[0];g={x:t.clientX,y:t.clientY,t:Date.now(),el:e.target,m:null,dy:0}},{passive:true});
+document.addEventListener("touchmove",e=>{if(!g)return;if(e.touches.length!==1){g=null;return}g.lx=e.touches[0].clientX;g.ly=e.touches[0].clientY;if(!g.m){const a=g.lx-g.x,c=g.ly-g.y;if(Math.abs(a)>=8||Math.abs(c)>=8)g.m=Math.abs(c)>Math.abs(a)*1.3?"v":"h"}},{passive:true});
+T.addEventListener("touchmove",e=>{if(!g||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+if(!g.m){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;g.m=Math.abs(dy)>Math.abs(dx)*1.3?"v":"h"}
+if(g.m==="v"&&dy>0&&T.scrollTop<=0&&!T.classList.contains("kb")&&!nogo(g.el)){if(e.cancelable)e.preventDefault();g.dy=dy;T.style.transition="none";T.style.transform=`translateY(${dy}px)`;T.style.opacity=Math.max(.4,1-dy/500)}},{passive:false});
+document.addEventListener("touchend",e=>{if(!g)return;const s=g;g=null;const t=e.changedTouches[0]||{clientX:s.lx??s.x,clientY:s.ly??s.y},dx=t.clientX-s.x,dy=t.clientY-s.y,dt=Date.now()-s.t;
+if(s.dy){if(s.dy>110||(s.dy>60&&dt<250)){T.style.transition="transform .18s ease-in,opacity .18s";T.style.transform="translateY(100vh)";T.style.opacity="0";setTimeout(()=>{closeTx();clr()},180)}else{T.style.transition="transform .18s";T.style.transform="";T.style.opacity="";setTimeout(clr,200)}return}
+if(s.m!=="h"||Math.abs(dx)<70||dt>700||Math.abs(dx)<Math.abs(dy)*1.6)return;
+if(!T.hidden){if(s.x<32&&dx>0){if(step==="num")setStep("cat");else closeTx()}return}
+if(document.querySelector("dialog[open]"))return;
+if(s.x<32&&dx>0&&tab==="rep"&&rcat){rcat=null;render();scrollTo(0,0);return}
+if(nogo(s.el)||s.el.closest(".chips")||q)return;
+const d=dx<0?1:-1;
+if(tab==="rep"){if(rp==="x")return;go(d);slide(d)}
+else if(tab==="home"||tab==="bud"){const x=new Date(cur);x.setMonth(x.getMonth()+d,1);cur=x;render();slide(d)}},{passive:true});
+document.addEventListener("touchcancel",()=>{g=null;clr()},{passive:true})})();
 render();load();document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 </script></body></html>
