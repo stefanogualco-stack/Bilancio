@@ -20,6 +20,15 @@ function parseAmount(v) {
   else if (s.includes(",")) s = s.replace(",", ".");
   return Math.abs(parseFloat(s));
 }
+// Memoria degli esercenti: riusa la categoria che hai già assegnato allo stesso esercente.
+const mkey = (m) => String(m || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z\s]/g, " ").replace(/\b(srl|spa|sas|snc|italia|italy|pos|pagamento|acquisto)\b/g, " ").replace(/\s+/g, " ").trim();
+async function learn(db, merchant) {
+  const k = mkey(merchant);
+  if (k.length < 3) return null;
+  const { results } = await db.prepare("SELECT merchant,category FROM expenses WHERE type='out' AND category IS NOT NULL AND category!='' AND category!='Altro' ORDER BY date DESC LIMIT 3000").all();
+  const rows = results.map((r) => [mkey(r.merchant), r.category]);
+  return (rows.find(([x]) => x === k) || rows.find(([x]) => x.length >= 5 && k.length >= 5 && (x.includes(k) || k.includes(x))) || [])[1] || null;
+}
 const J = (d, status = 200) =>
   new Response(JSON.stringify(d), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const rid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -100,6 +109,10 @@ async function route(req, db, url) {
     try { b = JSON.parse(text); } catch { b = Object.fromEntries(new URLSearchParams(text)); }
     if (!b || typeof b !== "object") b = {};
     const e = norm(b);
+    if (e && !pick(b, "category", "categoria")) {
+      const l = await learn(db, e.merchant).catch(() => null);
+      if (l) e.category = l;
+    }
     let status = 201, body;
     if (!e) { status = 400; body = { error: "Importo mancante o non valido" }; }
     else { await ins(db, e).run(); body = e; }
